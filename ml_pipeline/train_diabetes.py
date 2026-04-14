@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -24,13 +23,20 @@ from sklearn.preprocessing import MinMaxScaler
 from skl2onnx import convert_sklearn
 from xgboost import XGBClassifier
 
+from artifact_contract import (
+    ROOT,
+    build_model_manifest,
+    build_preprocessing_config,
+    publish_json,
+    publish_model,
+    upsert_model_manifest,
+    upsert_preprocessing_config,
+)
+
 
 RANDOM_STATE = 42
-ROOT = Path(__file__).resolve().parent
-DATA_PATH = ROOT / "data" / "pima_indians_diabetes.csv"
 MODELS_DIR = ROOT / "models"
 MODELS_DIR.mkdir(exist_ok=True)
-PREPROCESSING_PATH = ROOT / "preprocessing_params.json"
 SHAP_OUTPUT_PATH = ROOT / "data" / "shap_diabetes.json"
 TEST_SPLIT_PATH = ROOT / "data" / "diabetes_test_split.csv"
 ZERO_AS_MISSING = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
@@ -46,14 +52,23 @@ FEATURE_COLUMNS = [
 ]
 
 
-def load_dataset() -> pd.DataFrame:
-    if not DATA_PATH.exists():
-        raise FileNotFoundError(
-            f"Expected the Pima Indians dataset at {DATA_PATH}. "
-            "Place the CSV there before training."
-        )
+def resolve_data_path() -> Path:
+    candidates = [
+        ROOT / "data" / "diabetes.csv",
+        ROOT / "data" / "pima_indians_diabetes.csv",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
 
-    data = pd.read_csv(DATA_PATH)
+    raise FileNotFoundError(
+        "Expected a diabetes dataset at ml_pipeline/data/diabetes.csv "
+        "or ml_pipeline/data/pima_indians_diabetes.csv."
+    )
+
+
+def load_dataset() -> pd.DataFrame:
+    data = pd.read_csv(resolve_data_path())
     missing_columns = set(FEATURE_COLUMNS + ["Outcome"]) - set(data.columns)
     if missing_columns:
         raise ValueError(f"Missing expected columns: {sorted(missing_columns)}")
@@ -138,19 +153,23 @@ def save_preprocessing_params(
     global_medians: dict[str, float],
     scaler: MinMaxScaler,
 ) -> None:
-    if PREPROCESSING_PATH.exists():
-        payload = json.loads(PREPROCESSING_PATH.read_text())
-    else:
-        payload = {}
-
-    payload["diabetes"] = {
-        "feature_order": FEATURE_COLUMNS,
-        "class_conditional_medians": medians,
-        "medians": global_medians,
-        "min": dict(zip(FEATURE_COLUMNS, scaler.data_min_.tolist())),
-        "max": dict(zip(FEATURE_COLUMNS, scaler.data_max_.tolist())),
-    }
-    PREPROCESSING_PATH.write_text(json.dumps(payload, indent=2))
+    mins = dict(zip(FEATURE_COLUMNS, scaler.data_min_.tolist()))
+    maxs = dict(zip(FEATURE_COLUMNS, scaler.data_max_.tolist()))
+    config = build_preprocessing_config(
+        feature_order=FEATURE_COLUMNS,
+        medians=global_medians,
+        mins=mins,
+        maxs=maxs,
+        label_column="Outcome",
+        zero_as_missing=ZERO_AS_MISSING,
+        class_conditional_medians=medians,
+        app_feature_defaults=global_medians,
+        notes=[
+            "App inference uses global medians because the outcome label is unknown at runtime.",
+            "Class-conditional medians are retained for auditability and offline retraining parity.",
+        ],
+    )
+    upsert_preprocessing_config("diabetes", config)
 
 
 def export_logistic_pipeline(model: Pipeline) -> None:
@@ -171,7 +190,7 @@ def export_xgboost_model(model: XGBClassifier) -> None:
     (MODELS_DIR / "diabetes.onnx").write_bytes(onnx_model.SerializeToString())
 
 
-def save_shap_summary(model: XGBClassifier, x_test: pd.DataFrame) -> None:
+def save_shap_summary(model: XGBClassifier, x_test: pd.DataFrame) -> list[dict[str, float | str]]:
     explainer = shap.TreeExplainer(model)
     sample = x_test.head(100)
     shap_values = explainer.shap_values(sample)
@@ -186,7 +205,8 @@ def save_shap_summary(model: XGBClassifier, x_test: pd.DataFrame) -> None:
         }
         for index in indices
     ]
-    SHAP_OUTPUT_PATH.write_text(json.dumps(payload, indent=2))
+    publish_json(payload, SHAP_OUTPUT_PATH, "shap_diabetes.json")
+    return payload
 
 
 def save_test_split(x_test: pd.DataFrame, y_test: pd.Series) -> None:
@@ -246,7 +266,7 @@ def main() -> None:
     print("\n=== Diabetes XGBoost Feature Importances ===")
     print(feature_importances.sort_values(ascending=False).head(8).round(4).to_string())
 
-    save_shap_summary(best_xgb, x_test)
+    shap_payload = save_shap_summary(best_xgb, x_test)
     save_test_split(x_test, y_test)
     export_logistic_pipeline(logistic_pipeline)
     export_xgboost_model(best_xgb)
@@ -258,6 +278,20 @@ def main() -> None:
 
     metrics_path = ROOT / "data" / "diabetes_metrics.json"
     metrics_path.write_text(json.dumps(comparison, indent=2))
+    local_model_path = MODELS_DIR / "diabetes.onnx"
+    app_model_path = publish_model(local_model_path, "diabetes")
+    upsert_model_manifest(
+        "diabetes",
+        build_model_manifest(
+            model_name="diabetes",
+            feature_order=FEATURE_COLUMNS,
+            metrics=comparison["XGBoost"],
+            local_model_path=local_model_path,
+            app_model_path=app_model_path,
+            top_factors=[item["feature"] for item in shap_payload],
+            extras={"search_best_params": xgb_search.best_params_},
+        ),
+    )
     print(f"\nSaved diabetes artifacts to {MODELS_DIR}")
 
 

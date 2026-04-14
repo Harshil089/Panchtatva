@@ -6,8 +6,9 @@ import numpy as np
 import onnxruntime as ort
 import pandas as pd
 
+from artifact_contract import ROOT
 
-ROOT = Path(__file__).resolve().parent
+
 MODELS_DIR = ROOT / "models"
 
 MODEL_CONFIG = {

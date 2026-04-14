@@ -47,5 +47,7 @@ flutter:
     - assets/models/hypertension.onnx
     - assets/models/anemia.onnx
     - assets/preprocessing_params.json
+    - assets/model_manifest.json
     - assets/shap_diabetes.json
     - assets/knowledge_base/health_snippets.json
+    - assets/knowledge_base/anemia_severity_rules.json

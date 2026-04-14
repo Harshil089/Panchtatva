@@ -19,29 +19,31 @@ class Preprocessor {
     return loadParams(raw);
   }
 
+  Future<Map<String, dynamic>> loadBundledManifest() async {
+    final raw = await rootBundle.loadString('assets/model_manifest.json');
+    return loadParams(raw);
+  }
+
   List<double> buildDiabetesFeatureVector(Checkup c, Map params) {
-    final config = Map<String, dynamic>.from(params['diabetes'] as Map? ?? const {});
-    final sexClass = (c.sex ?? '').toLowerCase() == 'female' ? '1' : '0';
-    final classMedians = Map<String, dynamic>.from(
-      (config['class_conditional_medians'] as Map? ?? const {})[sexClass] as Map? ?? const {},
-    );
+    final config = _modelConfig(params, 'diabetes');
+    final medians = _imputationMedians(config);
 
     final raw = <String, double>{
-      'Pregnancies': (c.numberOfChildren ?? 0).toDouble(),
-      'Glucose': _fallback(c.glucose, classMedians['Glucose'], config, 'Glucose'),
-      'BloodPressure': _fallback(c.diastolicBP, classMedians['BloodPressure'], config, 'BloodPressure'),
-      'SkinThickness': _fallback(null, classMedians['SkinThickness'], config, 'SkinThickness'),
-      'Insulin': _fallback(null, classMedians['Insulin'], config, 'Insulin'),
-      'BMI': _fallback(c.bmi, classMedians['BMI'], config, 'BMI'),
-      'DiabetesPedigreeFunction': _fallback(null, 0.4, config, 'DiabetesPedigreeFunction'),
-      'Age': (c.age ?? _imputer.valueOrMedian(feature: 'Age', value: null, config: config)).toDouble(),
+      'Pregnancies': _fallback(c.numberOfChildren, medians['Pregnancies'], config, 'Pregnancies'),
+      'Glucose': _sanitizeZeroAsMissing(c.glucose, config, 'Glucose'),
+      'BloodPressure': _sanitizeZeroAsMissing(c.diastolicBP, config, 'BloodPressure'),
+      'SkinThickness': _fallback(null, medians['SkinThickness'], config, 'SkinThickness'),
+      'Insulin': _fallback(null, medians['Insulin'], config, 'Insulin'),
+      'BMI': _sanitizeZeroAsMissing(c.bmi, config, 'BMI'),
+      'DiabetesPedigreeFunction': _fallback(null, medians['DiabetesPedigreeFunction'], config, 'DiabetesPedigreeFunction'),
+      'Age': _fallback(c.age, medians['Age'], config, 'Age'),
     };
 
     return _normalize(raw, config);
   }
 
   List<double> buildHypertensionFeatureVector(Checkup c, Map params) {
-    final config = Map<String, dynamic>.from(params['hypertension'] as Map? ?? const {});
+    final config = _modelConfig(params, 'hypertension');
     final raw = <String, double>{
       'Age': _imputer.valueOrMedian(feature: 'Age', value: c.age, config: config),
       'Sex': _encodeSex(c.sex),
@@ -62,7 +64,7 @@ class Preprocessor {
   }
 
   List<double> buildAnemiaFeatureVector(Checkup c, Map params) {
-    final config = Map<String, dynamic>.from(params['anemia'] as Map? ?? const {});
+    final config = _modelConfig(params, 'anemia');
     final raw = <String, double>{
       'Age': _imputer.valueOrMedian(feature: 'Age', value: c.age, config: config),
       'Sex': _encodeSex(c.sex),
@@ -76,14 +78,40 @@ class Preprocessor {
     return _normalize(raw, config);
   }
 
+  Map<String, dynamic> _modelConfig(Map params, String modelName) {
+    final models = Map<String, dynamic>.from(params['models'] as Map? ?? const {});
+    final nested = models[modelName];
+    if (nested is Map) {
+      return Map<String, dynamic>.from(nested);
+    }
+    return Map<String, dynamic>.from(params[modelName] as Map? ?? const {});
+  }
+
+  Map<String, dynamic> _imputationMedians(Map<String, dynamic> config) {
+    final imputation = Map<String, dynamic>.from(config['imputation'] as Map? ?? const {});
+    return Map<String, dynamic>.from(imputation['medians'] as Map? ?? config['medians'] as Map? ?? const {});
+  }
+
+  List<String> _zeroAsMissing(Map<String, dynamic> config) {
+    final imputation = Map<String, dynamic>.from(config['imputation'] as Map? ?? const {});
+    return List<String>.from(imputation['zero_as_missing'] as List? ?? const []);
+  }
+
   double _fallback(num? value, dynamic backup, Map<String, dynamic> config, String feature) {
     return (value ?? backup ?? _imputer.valueOrMedian(feature: feature, value: null, config: config)).toDouble();
   }
 
+  double _sanitizeZeroAsMissing(num? value, Map<String, dynamic> config, String feature) {
+    final normalizedValue = value == 0 && _zeroAsMissing(config).contains(feature) ? null : value;
+    final medians = _imputationMedians(config);
+    return _fallback(normalizedValue, medians[feature], config, feature);
+  }
+
   List<double> _normalize(Map<String, double> raw, Map<String, dynamic> config) {
     final featureOrder = List<String>.from(config['feature_order'] as List? ?? raw.keys.toList());
-    final minMap = Map<String, dynamic>.from(config['min'] as Map? ?? const {});
-    final maxMap = Map<String, dynamic>.from(config['max'] as Map? ?? const {});
+    final normalization = Map<String, dynamic>.from(config['normalization'] as Map? ?? const {});
+    final minMap = Map<String, dynamic>.from(normalization['min'] as Map? ?? config['min'] as Map? ?? const {});
+    final maxMap = Map<String, dynamic>.from(normalization['max'] as Map? ?? config['max'] as Map? ?? const {});
 
     return featureOrder.map((feature) {
       final value = raw[feature] ?? 0;

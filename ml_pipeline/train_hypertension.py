@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -21,12 +20,19 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler
 from skl2onnx import convert_sklearn
 
+from artifact_contract import (
+    ROOT,
+    build_model_manifest,
+    build_preprocessing_config,
+    publish_model,
+    upsert_model_manifest,
+    upsert_preprocessing_config,
+)
+
 
 RANDOM_STATE = 42
-ROOT = Path(__file__).resolve().parent
 MODELS_DIR = ROOT / "models"
 MODELS_DIR.mkdir(exist_ok=True)
-PREPROCESSING_PATH = ROOT / "preprocessing_params.json"
 TEST_SPLIT_PATH = ROOT / "data" / "hypertension_test_split.csv"
 FEATURE_COLUMNS = [
     "Age",
@@ -111,14 +117,17 @@ def metrics_row(y_true: pd.Series, predictions: np.ndarray, probabilities: np.nd
 
 
 def save_preprocessing_params(scaler: MinMaxScaler, medians: dict[str, float]) -> None:
-    payload = json.loads(PREPROCESSING_PATH.read_text()) if PREPROCESSING_PATH.exists() else {}
-    payload["hypertension"] = {
-        "feature_order": FEATURE_COLUMNS,
-        "medians": medians,
-        "min": dict(zip(FEATURE_COLUMNS, scaler.data_min_.tolist())),
-        "max": dict(zip(FEATURE_COLUMNS, scaler.data_max_.tolist())),
-    }
-    PREPROCESSING_PATH.write_text(json.dumps(payload, indent=2))
+    upsert_preprocessing_config(
+        "hypertension",
+        build_preprocessing_config(
+            feature_order=FEATURE_COLUMNS,
+            medians=medians,
+            mins=dict(zip(FEATURE_COLUMNS, scaler.data_min_.tolist())),
+            maxs=dict(zip(FEATURE_COLUMNS, scaler.data_max_.tolist())),
+            label_column="HTN",
+            notes=["Hypertension training data is synthesized with rule-based correlations and 5% label noise."],
+        ),
+    )
 
 
 def main() -> None:
@@ -213,6 +222,20 @@ def main() -> None:
         medians=x_train.median().to_dict(),
     )
     (ROOT / "data" / "hypertension_metrics.json").write_text(json.dumps(comparison, indent=2))
+    local_model_path = MODELS_DIR / "hypertension.onnx"
+    app_model_path = publish_model(local_model_path, "hypertension")
+    upsert_model_manifest(
+        "hypertension",
+        build_model_manifest(
+            model_name="hypertension",
+            feature_order=FEATURE_COLUMNS,
+            metrics=comparison["Random Forest"],
+            local_model_path=local_model_path,
+            app_model_path=app_model_path,
+            top_factors=["SystolicBP", "DiastolicBP", "BMI"],
+            extras={"search_best_params": search.best_params_},
+        ),
+    )
     print(f"\nSaved hypertension artifacts to {MODELS_DIR}")
 
 

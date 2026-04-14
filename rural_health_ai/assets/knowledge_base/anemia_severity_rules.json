@@ -1,0 +1,5 @@
+{
+  "pregnant": {"mild": "<11", "moderate": "<10", "severe": "<7"},
+  "female": {"mild": "<12", "moderate": "<11", "severe": "<8"},
+  "male": {"mild": "<13", "moderate": "<11", "severe": "<8"}
+}
