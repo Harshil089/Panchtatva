@@ -1,0 +1,14 @@
+[
+  {
+    "feature": "Glucose",
+    "mean_abs_shap": 0.41
+  },
+  {
+    "feature": "BMI",
+    "mean_abs_shap": 0.27
+  },
+  {
+    "feature": "Age",
+    "mean_abs_shap": 0.19
+  }
+]

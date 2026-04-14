@@ -1,0 +1,22 @@
+[
+  {"title": "Reduce salt gradually", "body": "Lowering salt intake over a few weeks helps blood pressure without changing the whole diet at once."},
+  {"title": "Use regular walking", "body": "A brisk 30-minute walk on most days improves blood sugar control and heart health."},
+  {"title": "Check dizziness with hydration", "body": "Dizziness can worsen with dehydration, especially during field work in hot weather."},
+  {"title": "Iron-rich meals matter", "body": "Lentils, beans, leafy greens, jaggery, and animal-source foods can improve iron intake."},
+  {"title": "Space out sugar drinks", "body": "Frequent sweet tea or packaged drinks can push glucose risk higher even without large meals."},
+  {"title": "Restoring hemoglobin takes time", "body": "Diet changes and supplements usually need several weeks before energy levels improve."},
+  {"title": "Measure BP seated", "body": "Taking blood pressure after five quiet minutes improves reliability and reduces false alarms."},
+  {"title": "Ask about symptoms together", "body": "Fatigue, urination changes, and blurred vision are more useful when captured with vitals."},
+  {"title": "BMI is a signal, not a diagnosis", "body": "Body mass index helps screening, but risk interpretation should include symptoms and vitals."},
+  {"title": "Pregnancy changes thresholds", "body": "Anemia thresholds are lower during pregnancy, so screening rules should adjust automatically."},
+  {"title": "Counsel one habit at a time", "body": "Patients follow advice more consistently when one change is agreed first, then reviewed later."},
+  {"title": "Family history still matters", "body": "When labs are limited, family history helps prioritize who should be monitored sooner."},
+  {"title": "Repeat unusual readings", "body": "If a value seems inconsistent with the person’s condition, repeat the measurement before saving it."},
+  {"title": "Low activity raises multiple risks", "body": "Less movement is linked to diabetes, blood pressure, and general cardiovascular strain."},
+  {"title": "Screen silently at-risk adults", "body": "Some high-risk people have no symptoms, which is why routine screening remains important."},
+  {"title": "Counsel around local meals", "body": "Advice works better when it uses foods already common in the village rather than idealized diets."},
+  {"title": "Watch fatigue in workers", "body": "Persistent fatigue can be dismissed as workload, so symptom tracking helps identify anemia earlier."},
+  {"title": "BP and age move together", "body": "Blood pressure often rises with age, so older adults benefit from repeat follow-up."},
+  {"title": "Explain risk in plain language", "body": "Use low, medium, and high risk labels before discussing percentages so the result is easier to act on."},
+  {"title": "Offline records preserve continuity", "body": "Saving checkups locally prevents care gaps when internet connectivity is unavailable."}
+]

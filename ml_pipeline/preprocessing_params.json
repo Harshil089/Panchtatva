@@ -1,0 +1,49 @@
+{
+  "diabetes": {
+    "feature_order": [
+      "Pregnancies",
+      "Glucose",
+      "BloodPressure",
+      "SkinThickness",
+      "Insulin",
+      "BMI",
+      "DiabetesPedigreeFunction",
+      "Age"
+    ],
+    "class_conditional_medians": {},
+    "min": {},
+    "max": {}
+  },
+  "hypertension": {
+    "feature_order": [
+      "Age",
+      "Sex",
+      "BMI",
+      "SystolicBP",
+      "DiastolicBP",
+      "SmokingFreq",
+      "AlcoholFreq",
+      "SaltIntake",
+      "PhysicalActivity",
+      "FamilyHistory"
+    ],
+    "medians": {},
+    "min": {},
+    "max": {}
+  },
+  "anemia": {
+    "feature_order": [
+      "Age",
+      "Sex",
+      "Hemoglobin",
+      "PregnancyStatus",
+      "DietScore",
+      "BMI",
+      "FatigueSymptom",
+      "DizzinessSymptom"
+    ],
+    "medians": {},
+    "min": {},
+    "max": {}
+  }
+}
