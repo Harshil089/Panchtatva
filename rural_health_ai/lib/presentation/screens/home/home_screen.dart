@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_strings.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../services/voice_service.dart';
 import '../../providers/language_provider.dart';
 import '../../widgets/offline_badge.dart';
 
@@ -16,22 +16,14 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final FlutterTts _tts = FlutterTts();
-
-  @override
-  void dispose() {
-    _tts.stop();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final selectedLanguage = ref.watch(languageProvider);
-    final greeting = ref.read(languageProvider.notifier).welcomeGreeting;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.appTitle),
+        title: Text(l10n.appTitle),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 20),
@@ -41,46 +33,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.brandPrimary,
-        onPressed: () => _tts.speak(AppStrings.startCheckupPrompt),
+        onPressed: () => ref.read(voiceServiceProvider).speak(l10n.startCheckupPrompt, lang: selectedLanguage.ttsCode),
         icon: const Icon(Icons.mic, color: Colors.white),
-        label: const Text('Voice', style: TextStyle(color: Colors.white)),
+        label: Text(l10n.voice, style: const TextStyle(color: Colors.white)),
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              greeting,
+              l10n.welcomeGreeting,
               style: Theme.of(context).textTheme.displayMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              'Selected language: $selectedLanguage',
+              selectedLanguage.label,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 28),
             _HomeActionCard(
-              title: AppStrings.newCheckup,
-              subtitle: 'Start a step-by-step screening visit',
+              title: l10n.newCheckup,
+              subtitle: l10n.checkupIntroBody,
               icon: Icons.favorite_rounded,
               color: AppColors.riskLowBg,
               onTap: () => context.go('/checkup/intro'),
             ),
             const SizedBox(height: 18),
             _HomeActionCard(
-              title: AppStrings.myReports,
-              subtitle: 'Review saved risk summaries and checkup history',
+              title: l10n.myReports,
+              subtitle: l10n.report,
               icon: Icons.assignment_rounded,
               color: AppColors.riskMediumBg,
-              onTap: () => context.go('/results'),
+              onTap: () => context.go('/report/latest'),
             ),
             const SizedBox(height: 18),
             _HomeActionCard(
-              title: AppStrings.healthTips,
-              subtitle: 'Open prevention guidance and behavior coaching',
+              title: l10n.healthTips,
+              subtitle: l10n.simulateChanges,
               icon: Icons.lightbulb_rounded,
               color: AppColors.riskHighBg,
-              onTap: () => context.go('/simulation'),
+              onTap: () => context.go('/checkup/simulation'),
             ),
           ],
         ),

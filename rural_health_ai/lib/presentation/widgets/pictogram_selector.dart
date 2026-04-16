@@ -17,14 +17,18 @@ class PictogramOption<T> {
 class PictogramSelector<T> extends StatelessWidget {
   const PictogramSelector({
     required this.items,
-    required this.onChanged,
+    required this.onSelectionChanged,
     this.value,
+    this.values,
+    this.multiSelect = false,
     super.key,
   });
 
   final T? value;
+  final Set<T>? values;
   final List<PictogramOption<T>> items;
-  final ValueChanged<T> onChanged;
+  final ValueChanged<T> onSelectionChanged;
+  final bool multiSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -33,17 +37,17 @@ class PictogramSelector<T> extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: items.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
+        crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.88,
+        childAspectRatio: 1.15,
       ),
       itemBuilder: (context, index) {
         final item = items[index];
-        final isSelected = item.value == value;
+        final isSelected = multiSelect ? (values?.contains(item.value) ?? false) : item.value == value;
         return InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () => onChanged(item.value),
+          onTap: () => onSelectionChanged(item.value),
           child: Ink(
             decoration: BoxDecoration(
               color: isSelected ? AppColors.riskLowBg : AppColors.neutral0,
@@ -56,9 +60,9 @@ class PictogramSelector<T> extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(item.icon, size: 36, color: AppColors.neutral900),
-                const SizedBox(height: 12),
-                Text(item.label),
+                Icon(item.icon, size: 30, color: AppColors.neutral900),
+                const SizedBox(height: 8),
+                Text(item.label, textAlign: TextAlign.center),
               ],
             ),
           ),

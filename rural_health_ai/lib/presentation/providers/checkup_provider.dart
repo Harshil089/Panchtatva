@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/checkup.dart';
+import '../../domain/entities/risk_result.dart';
 
 final checkupProvider = StateNotifierProvider<CheckupNotifier, CheckupState>(
   (ref) => CheckupNotifier(),
@@ -64,6 +65,10 @@ class CheckupNotifier extends StateNotifier<CheckupState> {
       'dizziness' => checkup.copyWith(dizziness: value as bool?),
       'frequentUrination' => checkup.copyWith(frequentUrination: value as bool?),
       'blurredVision' => checkup.copyWith(blurredVision: value as bool?),
+      'headaches' => checkup.copyWith(headaches: value as bool?),
+      'shortnessOfBreath' => checkup.copyWith(shortnessOfBreath: value as bool?),
+      'paleSkin' => checkup.copyWith(paleSkin: value as bool?),
+      'swollenFeet' => checkup.copyWith(swollenFeet: value as bool?),
       'isPregnant' => checkup.copyWith(isPregnant: value as bool?),
       'numberOfChildren' => checkup.copyWith(numberOfChildren: value as int?),
       'language' => checkup.copyWith(language: value as String?),
@@ -83,5 +88,13 @@ class CheckupNotifier extends StateNotifier<CheckupState> {
 
   void resetCheckup() {
     state = CheckupState.initial();
+  }
+
+  void setRiskResults(List<RiskResult> results) {
+    state = state.copyWith(
+      checkupData: state.checkupData.copyWith(
+        riskResults: results.map((item) => item.toJson()).toList(),
+      ),
+    );
   }
 }

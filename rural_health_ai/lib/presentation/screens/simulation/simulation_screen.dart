@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 class SimulationScreen extends StatefulWidget {
   const SimulationScreen({super.key});
 
@@ -26,8 +28,9 @@ class _SimulationScreenState extends State<SimulationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Health tips')),
+      appBar: AppBar(title: Text(l10n.healthTips)),
       body: ListView.separated(
         padding: const EdgeInsets.all(24),
         itemCount: tips.length,

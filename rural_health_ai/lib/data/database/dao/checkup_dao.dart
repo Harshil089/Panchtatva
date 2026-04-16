@@ -30,6 +30,10 @@ class CheckupDao {
       ..['dizziness'] = row['dizziness'] == 1
       ..['frequentUrination'] = row['frequentUrination'] == 1
       ..['blurredVision'] = row['blurredVision'] == 1
+      ..['headaches'] = row['headaches'] == 1
+      ..['shortnessOfBreath'] = row['shortnessOfBreath'] == 1
+      ..['paleSkin'] = row['paleSkin'] == 1
+      ..['swollenFeet'] = row['swollenFeet'] == 1
       ..['isPregnant'] = row['isPregnant'] == 1;
     normalized.remove('risk_results');
     return Checkup.fromJson(normalized);

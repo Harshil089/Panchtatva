@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 class HouseholdScreen extends StatelessWidget {
   const HouseholdScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Household')),
+      appBar: AppBar(title: Text(l10n.household)),
       body: ListView(
         padding: const EdgeInsets.all(24),
-        children: const [
+        children: [
           ListTile(
-            title: Text('Demo household'),
-            subtitle: Text('Village: Panchtatva'),
+            title: Text(l10n.demoHousehold),
+            subtitle: Text('${l10n.village}: Panchtatva'),
           ),
         ],
       ),

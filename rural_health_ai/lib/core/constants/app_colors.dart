@@ -11,8 +11,8 @@ class AppColors {
   static const Color riskMediumBg = Color(0xFFFFF8E1);
   static const Color riskHighBg = Color(0xFFFFEBEE);
 
-  static const Color brandPrimary = Color(0xFF1B5E20);
-  static const Color brandSecondary = Color(0xFF00897B);
+  static const Color brandPrimary = Color(0xFF1976D2);
+  static const Color brandSecondary = Color(0xFF26A69A);
 
   static const Color neutral0 = Color(0xFFFFFFFF);
   static const Color neutral50 = Color(0xFFF5F7F2);

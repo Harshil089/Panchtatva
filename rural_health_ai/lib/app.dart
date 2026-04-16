@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'core/constants/app_colors.dart';
-import 'core/constants/app_strings.dart';
-import 'core/constants/app_text_styles.dart';
+import 'core/theme/app_theme.dart';
+import 'l10n/app_localizations.dart';
+import 'presentation/providers/language_provider.dart';
 import 'presentation/screens/checkup/checkup_intro_screen.dart';
 import 'presentation/screens/checkup/checkup_provider_scope.dart';
 import 'presentation/screens/checkup/step1_basic_info_screen.dart';
@@ -15,6 +17,7 @@ import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/household/household_screen.dart';
 import 'presentation/screens/language/language_selection_screen.dart';
 import 'presentation/screens/results/explanation_screen.dart';
+import 'presentation/screens/results/report_screen.dart';
 import 'presentation/screens/results/results_screen.dart';
 import 'presentation/screens/simulation/simulation_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
@@ -25,66 +28,50 @@ final GoRouter _router = GoRouter(
     GoRoute(path: '/', builder: (_, __) => const SplashScreen()),
     GoRoute(path: '/language', builder: (_, __) => const LanguageSelectionScreen()),
     GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
-    GoRoute(
-      path: '/checkup/intro',
-      builder: (_, __) => const CheckupProviderScope(child: CheckupIntroScreen()),
+    ShellRoute(
+      builder: (_, __, child) => CheckupProviderScope(child: child),
+      routes: [
+        GoRoute(path: '/checkup', redirect: (_, __) => '/checkup/intro'),
+        GoRoute(path: '/checkup/intro', builder: (_, __) => const CheckupIntroScreen()),
+        GoRoute(path: '/checkup/step/1', builder: (_, __) => const Step1BasicInfoScreen()),
+        GoRoute(path: '/checkup/step/2', builder: (_, __) => const Step2BodyMeasuresScreen()),
+        GoRoute(path: '/checkup/step/3', builder: (_, __) => const Step3VitalsScreen()),
+        GoRoute(path: '/checkup/step/4', builder: (_, __) => const Step4LifestyleScreen()),
+        GoRoute(path: '/checkup/step/5', builder: (_, __) => const Step5SymptomsScreen()),
+        GoRoute(path: '/checkup/results', builder: (_, __) => const ResultsScreen()),
+        GoRoute(
+          path: '/checkup/results/explain/:disease',
+          builder: (_, state) => ExplanationScreen(disease: state.pathParameters['disease'] ?? ''),
+        ),
+        GoRoute(path: '/checkup/simulation', builder: (_, __) => const SimulationScreen()),
+      ],
     ),
-    GoRoute(
-      path: '/checkup/step1',
-      builder: (_, __) => const CheckupProviderScope(child: Step1BasicInfoScreen()),
-    ),
-    GoRoute(
-      path: '/checkup/step2',
-      builder: (_, __) => const CheckupProviderScope(child: Step2BodyMeasuresScreen()),
-    ),
-    GoRoute(
-      path: '/checkup/step3',
-      builder: (_, __) => const CheckupProviderScope(child: Step3VitalsScreen()),
-    ),
-    GoRoute(
-      path: '/checkup/step4',
-      builder: (_, __) => const CheckupProviderScope(child: Step4LifestyleScreen()),
-    ),
-    GoRoute(
-      path: '/checkup/step5',
-      builder: (_, __) => const CheckupProviderScope(child: Step5SymptomsScreen()),
-    ),
-    GoRoute(path: '/results', builder: (_, __) => const ResultsScreen()),
-    GoRoute(path: '/explanation', builder: (_, __) => const ExplanationScreen()),
-    GoRoute(path: '/simulation', builder: (_, __) => const SimulationScreen()),
     GoRoute(path: '/household', builder: (_, __) => const HouseholdScreen()),
+    GoRoute(
+      path: '/report/:checkupId',
+      builder: (_, state) => ReportScreen(checkupId: state.pathParameters['checkupId'] ?? 'latest'),
+    ),
   ],
 );
 
-class RuralHealthAiApp extends StatelessWidget {
+class RuralHealthAiApp extends ConsumerWidget {
   const RuralHealthAiApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(languageProvider);
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: AppStrings.appTitle,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.brandPrimary,
-          primary: AppColors.brandPrimary,
-          secondary: AppColors.brandSecondary,
-        ),
-        scaffoldBackgroundColor: AppColors.neutral50,
-        textTheme: AppTextStyles.textTheme,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.neutral0,
-          foregroundColor: AppColors.neutral900,
-          elevation: 0,
-        ),
-        cardTheme: CardThemeData(
-          color: AppColors.neutral0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          elevation: 0,
-          margin: EdgeInsets.zero,
-        ),
-        useMaterial3: true,
-      ),
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      theme: AppTheme.lightTheme,
+      locale: language.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       routerConfig: _router,
     );
   }
