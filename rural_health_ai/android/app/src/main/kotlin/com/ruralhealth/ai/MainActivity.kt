@@ -1,4 +1,4 @@
-package com.panchtatva.rural_health_ai
+package com.ruralhealth.ai
 
 import android.os.Bundle
 import android.provider.Settings

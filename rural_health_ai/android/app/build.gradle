@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace 'com.panchtatva.rural_health_ai'
+    namespace 'com.ruralhealth.ai'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.panchtatva.rural_health_ai'
+        applicationId 'com.ruralhealth.ai'
         minSdk 24
         targetSdk 34
         versionCode 1

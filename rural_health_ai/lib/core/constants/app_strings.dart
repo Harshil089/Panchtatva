@@ -14,4 +14,8 @@ class AppStrings {
   static const String other = 'Other';
   static const String continueLabel = 'Continue';
   static const String offlineReady = 'Offline-first';
+  static const String online = 'Online';
+  static const String offline = 'Offline';
+  static const String offlineHint =
+      'Risk inference, saved checkups, and local explanations still work offline. Sync and remote services resume when connectivity returns.';
 }

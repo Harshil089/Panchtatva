@@ -1,1 +1,5 @@
-# Project-specific ProGuard rules can be added here when release hardening begins.
+-keep class net.sqlcipher.** { *; }
+-dontwarn net.sqlcipher.**
+-keep class org.sqlite.database.** { *; }
+-dontwarn org.sqlite.database.**
+-keep class io.flutter.plugins.** { *; }

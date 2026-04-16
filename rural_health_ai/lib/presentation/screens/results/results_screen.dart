@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../domain/entities/risk_result.dart';
 import '../../providers/checkup_provider.dart';
 import '../../providers/ml_provider.dart';
 import '../../widgets/risk_card.dart';
@@ -42,7 +41,11 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                 child: ListView.separated(
                   itemCount: items.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 16),
-                  itemBuilder: (_, index) => RiskCard(result: items[index]),
+                  itemBuilder: (_, index) => RiskCard(
+                    diseaseName: items[index].disease,
+                    result: items[index],
+                    onExplain: () => context.go('/explanation'),
+                  ),
                 ),
               ),
               SizedBox(

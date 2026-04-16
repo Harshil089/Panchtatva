@@ -140,15 +140,25 @@ class _Step1BasicInfoScreenState extends ConsumerState<Step1BasicInfoScreen> {
               onTap: _toggleListening,
             ),
             const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
-                  ref.read(checkupProvider.notifier).nextStep();
-                  context.go('/checkup/step2');
-                },
-                child: const Text(AppStrings.continueLabel),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => context.go('/checkup/intro'),
+                    child: const Text('Back'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () {
+                      ref.read(checkupProvider.notifier).nextStep();
+                      context.go('/checkup/step2');
+                    },
+                    child: const Text(AppStrings.continueLabel),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
