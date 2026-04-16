@@ -49,6 +49,7 @@ flutter:
     - assets/models/diabetes.onnx
     - assets/models/hypertension.onnx
     - assets/models/anemia.onnx
+    - assets/models/rural_health_q4.gguf
     - assets/preprocessing_params.json
     - assets/model_manifest.json
     - assets/shap_diabetes.json

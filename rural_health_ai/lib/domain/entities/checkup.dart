@@ -31,6 +31,7 @@ class Checkup {
     this.isPregnant,
     this.numberOfChildren,
     this.language,
+    this.inferredFields = const {},
     this.riskResults = const [],
   });
 
@@ -61,6 +62,7 @@ class Checkup {
   final bool? isPregnant;
   final int? numberOfChildren;
   final String? language;
+  final Map<String, bool> inferredFields;
   final List<Map<String, dynamic>> riskResults;
 
   double? get bmi {
@@ -99,6 +101,7 @@ class Checkup {
     Object? isPregnant = _unset,
     Object? numberOfChildren = _unset,
     Object? language = _unset,
+    Object? inferredFields = _unset,
     Object? riskResults = _unset,
   }) {
     return Checkup(
@@ -129,6 +132,7 @@ class Checkup {
       isPregnant: identical(isPregnant, _unset) ? this.isPregnant : isPregnant as bool?,
       numberOfChildren: identical(numberOfChildren, _unset) ? this.numberOfChildren : numberOfChildren as int?,
       language: identical(language, _unset) ? this.language : language as String?,
+      inferredFields: identical(inferredFields, _unset) ? this.inferredFields : inferredFields as Map<String, bool>,
       riskResults: identical(riskResults, _unset) ? this.riskResults : riskResults as List<Map<String, dynamic>>,
     );
   }
@@ -161,6 +165,7 @@ class Checkup {
         'isPregnant': isPregnant,
         'numberOfChildren': numberOfChildren,
         'language': language,
+        'inferredFields': inferredFields,
         'riskResults': riskResults,
       };
 
@@ -171,6 +176,7 @@ class Checkup {
         timestamp: DateTime.now(),
         householdId: 'default-household',
         language: 'en',
+        inferredFields: const {},
       );
 
   factory Checkup.fromJson(Map<String, dynamic> json) => Checkup(
@@ -201,6 +207,10 @@ class Checkup {
         isPregnant: json['isPregnant'] as bool?,
         numberOfChildren: json['numberOfChildren'] as int?,
         language: json['language'] as String?,
+        inferredFields: (json['inferredFields'] as Map?)?.map(
+              (key, value) => MapEntry(key.toString(), value == true),
+            ) ??
+            const {},
         riskResults: (json['riskResults'] as List<dynamic>? ?? const [])
             .map((item) => Map<String, dynamic>.from(item as Map))
             .toList(),

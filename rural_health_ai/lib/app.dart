@@ -15,6 +15,7 @@ import 'presentation/screens/checkup/step4_lifestyle_screen.dart';
 import 'presentation/screens/checkup/step5_symptoms_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/household/household_screen.dart';
+import 'presentation/screens/faq/faq_screen.dart';
 import 'presentation/screens/language/language_selection_screen.dart';
 import 'presentation/screens/results/explanation_screen.dart';
 import 'presentation/screens/results/report_screen.dart';
@@ -28,6 +29,7 @@ final GoRouter _router = GoRouter(
     GoRoute(path: '/', builder: (_, __) => const SplashScreen()),
     GoRoute(path: '/language', builder: (_, __) => const LanguageSelectionScreen()),
     GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
+    GoRoute(path: '/faq', builder: (_, __) => const FaqScreen()),
     ShellRoute(
       builder: (_, __, child) => CheckupProviderScope(child: child),
       routes: [

@@ -5,12 +5,12 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
+import '../../core/platform/platform_channels.dart';
+
 class AppDatabase {
   AppDatabase._();
 
   static final AppDatabase instance = AppDatabase._();
-  static const MethodChannel _deviceChannel = MethodChannel('rural_health_ai/device');
-
   Database? _database;
 
   Future<Database> get database async {
@@ -30,7 +30,7 @@ class AppDatabase {
     return openDatabase(
       path,
       password: key,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE households (
@@ -69,16 +69,22 @@ class AppDatabase {
             isPregnant INTEGER,
             numberOfChildren INTEGER,
             language TEXT,
+            inferred_fields TEXT,
             risk_results TEXT
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE checkups ADD COLUMN inferred_fields TEXT');
+        }
       },
     );
   }
 
   Future<String> _resolveDeviceId() async {
     try {
-      final value = await _deviceChannel.invokeMethod<String>('getDeviceId');
+      final value = await PlatformChannels.deviceInfo.invokeMethod<String>('getDeviceId');
       if (value != null && value.isNotEmpty) {
         return value;
       }

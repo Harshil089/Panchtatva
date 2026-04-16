@@ -79,6 +79,7 @@ class _Step3VitalsScreenState extends ConsumerState<Step3VitalsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final checkup = ref.watch(checkupProvider).checkupData;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.bloodPressure),
@@ -106,7 +107,7 @@ class _Step3VitalsScreenState extends ConsumerState<Step3VitalsScreen> {
               child: Column(
                 children: [
                   NumberSpinner(
-                    label: l10n.systolic,
+                    label: _inferredLabel(l10n.systolic, checkup.inferredFields['systolicBP'] == true, l10n),
                     value: _systolic,
                     min: 60,
                     max: 240,
@@ -114,7 +115,7 @@ class _Step3VitalsScreenState extends ConsumerState<Step3VitalsScreen> {
                   ),
                   const SizedBox(height: 12),
                   NumberSpinner(
-                    label: l10n.diastolic,
+                    label: _inferredLabel(l10n.diastolic, checkup.inferredFields['diastolicBP'] == true, l10n),
                     value: _diastolic,
                     min: 40,
                     max: 160,
@@ -136,7 +137,7 @@ class _Step3VitalsScreenState extends ConsumerState<Step3VitalsScreen> {
               onChanged: (value) => setState(() => _hasGlucose = value),
               onInfo: () => _showInfo(l10n.glucose, l10n.glucoseInfo),
               child: NumberSpinner(
-                label: '${l10n.glucose} (mg/dL)',
+                label: _inferredLabel('${l10n.glucose} (mg/dL)', checkup.inferredFields['glucose'] == true, l10n),
                 value: _glucose,
                 min: 50,
                 max: 600,
@@ -153,6 +154,14 @@ class _Step3VitalsScreenState extends ConsumerState<Step3VitalsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('${l10n.hemoglobin}: ${_hemoglobin.toStringAsFixed(1)} g/dL'),
+                  if (checkup.inferredFields['hemoglobin'] == true)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Tooltip(
+                        message: l10n.betterAccuracyHint,
+                        child: Text('${l10n.estimatedValue}*', style: Theme.of(context).textTheme.bodySmall),
+                      ),
+                    ),
                   Slider(
                     min: 4,
                     max: 20,
@@ -232,6 +241,10 @@ class _Step3VitalsScreenState extends ConsumerState<Step3VitalsScreen> {
         ),
       ),
     );
+  }
+
+  String _inferredLabel(String base, bool inferred, AppLocalizations l10n) {
+    return inferred ? '$base *' : base;
   }
 }
 

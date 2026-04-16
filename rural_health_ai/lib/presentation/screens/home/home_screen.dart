@@ -69,10 +69,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 18),
             _HomeActionCard(
               title: l10n.healthTips,
-              subtitle: l10n.simulateChanges,
+              subtitle: l10n.askHealthQuestion,
               icon: Icons.lightbulb_rounded,
               color: AppColors.riskHighBg,
-              onTap: () => context.go('/checkup/simulation'),
+              onTap: () => context.go('/faq'),
             ),
           ],
         ),

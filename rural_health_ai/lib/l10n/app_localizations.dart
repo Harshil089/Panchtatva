@@ -143,6 +143,21 @@ class AppLocalizations {
       'demoHousehold': 'Demo household',
       'loadingReport': 'Loading report...',
       'inferenceError': 'Unable to run inference right now.',
+      'askHealthQuestion': 'Ask a health question',
+      'askAnything': 'Ask anything about diabetes, blood pressure, or anemia',
+      'awarenessDisclaimer': 'This information is for awareness only. Please visit a health center for personal advice.',
+      'generatingAiExplanation': 'Generating AI explanation...',
+      'aiGenerated': 'AI generated',
+      'aiEnhanced': 'AI enhanced',
+      'localAiInfo': 'This explanation was generated on your device without internet.',
+      'expertMode': 'Expert mode',
+      'rawProbability': 'Raw probability',
+      'featureValues': 'Feature values',
+      'estimatedValue': 'Estimated',
+      'betterAccuracyHint': 'Estimated — please enter actual value for better accuracy',
+      'downloadAiModel': 'AI assistant needs 2GB storage. Download now?',
+      'downloadNow': 'Download now',
+      'later': 'Later',
     },
     'hi': {
       'appTitle': 'ग्रामीण स्वास्थ्य एआई',
@@ -267,6 +282,21 @@ class AppLocalizations {
       'demoHousehold': 'डेमो परिवार',
       'loadingReport': 'रिपोर्ट लोड हो रही है...',
       'inferenceError': 'अभी जोखिम गणना नहीं हो सकी।',
+      'askHealthQuestion': 'स्वास्थ्य प्रश्न पूछें',
+      'askAnything': 'मधुमेह, रक्तचाप, या अनीमिया के बारे में कुछ भी पूछें',
+      'awarenessDisclaimer': 'यह जानकारी केवल जागरूकता के लिए है। व्यक्तिगत सलाह के लिए स्वास्थ्य केंद्र जाएँ।',
+      'generatingAiExplanation': 'एआई समझाइश तैयार हो रही है...',
+      'aiGenerated': 'एआई जनरेटेड',
+      'aiEnhanced': 'एआई बेहतर',
+      'localAiInfo': 'यह समझाइश आपके डिवाइस पर बिना इंटरनेट बनाई गई है।',
+      'expertMode': 'विशेषज्ञ मोड',
+      'rawProbability': 'मूल संभावना',
+      'featureValues': 'फीचर मान',
+      'estimatedValue': 'अनुमानित',
+      'betterAccuracyHint': 'अनुमानित — बेहतर सटीकता के लिए वास्तविक मान भरें',
+      'downloadAiModel': 'एआई सहायक को 2GB स्टोरेज चाहिए। अभी डाउनलोड करें?',
+      'downloadNow': 'अभी डाउनलोड करें',
+      'later': 'बाद में',
     },
     'mr': {
       'appTitle': 'ग्रामीण आरोग्य एआय',
@@ -391,6 +421,21 @@ class AppLocalizations {
       'demoHousehold': 'डेमो कुटुंब',
       'loadingReport': 'अहवाल लोड होत आहे...',
       'inferenceError': 'सध्या जोखीम मोजता आली नाही.',
+      'askHealthQuestion': 'आरोग्य प्रश्न विचारा',
+      'askAnything': 'मधुमेह, रक्तदाब, किंवा अ‍ॅनिमियाबद्दल काहीही विचारा',
+      'awarenessDisclaimer': 'ही माहिती फक्त जागरूकतेसाठी आहे. वैयक्तिक सल्ल्यासाठी आरोग्य केंद्राला भेट द्या.',
+      'generatingAiExplanation': 'एआय समजावणी तयार होत आहे...',
+      'aiGenerated': 'एआय तयार',
+      'aiEnhanced': 'एआय सुधारित',
+      'localAiInfo': 'ही समजावणी इंटरनेटशिवाय तुमच्या डिव्हाइसवर तयार झाली आहे.',
+      'expertMode': 'तज्ज्ञ मोड',
+      'rawProbability': 'मूळ शक्यता',
+      'featureValues': 'फीचर मूल्ये',
+      'estimatedValue': 'अंदाजित',
+      'betterAccuracyHint': 'अंदाजित — अधिक अचूकतेसाठी खरी किंमत भरा',
+      'downloadAiModel': 'एआय सहाय्यकाला 2GB स्टोरेज लागेल. आत्ता डाउनलोड करायचे?',
+      'downloadNow': 'आत्ता डाउनलोड करा',
+      'later': 'नंतर',
     },
   };
 
@@ -518,6 +563,21 @@ class AppLocalizations {
   String get demoHousehold => _text('demoHousehold');
   String get loadingReport => _text('loadingReport');
   String get inferenceErrorLabel => _text('inferenceError');
+  String get askHealthQuestion => _text('askHealthQuestion');
+  String get askAnything => _text('askAnything');
+  String get awarenessDisclaimer => _text('awarenessDisclaimer');
+  String get generatingAiExplanation => _text('generatingAiExplanation');
+  String get aiGenerated => _text('aiGenerated');
+  String get aiEnhanced => _text('aiEnhanced');
+  String get localAiInfo => _text('localAiInfo');
+  String get expertMode => _text('expertMode');
+  String get rawProbability => _text('rawProbability');
+  String get featureValues => _text('featureValues');
+  String get estimatedValue => _text('estimatedValue');
+  String get betterAccuracyHint => _text('betterAccuracyHint');
+  String get downloadAiModel => _text('downloadAiModel');
+  String get downloadNow => _text('downloadNow');
+  String get later => _text('later');
 
   String stepOf(int current, int total) => '$current / $total';
 

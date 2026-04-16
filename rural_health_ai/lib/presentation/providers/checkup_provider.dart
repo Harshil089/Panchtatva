@@ -90,6 +90,10 @@ class CheckupNotifier extends StateNotifier<CheckupState> {
     state = CheckupState.initial();
   }
 
+  void setCheckup(Checkup checkup) {
+    state = state.copyWith(checkupData: checkup, error: null);
+  }
+
   void setRiskResults(List<RiskResult> results) {
     state = state.copyWith(
       checkupData: state.checkupData.copyWith(

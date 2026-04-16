@@ -24,13 +24,28 @@ class Preprocessor {
     return loadParams(raw);
   }
 
+  List<String> featureOrderFor(Map params, String modelName) {
+    final config = _modelConfig(params, modelName);
+    return List<String>.from(config['feature_order'] as List? ?? const []);
+  }
+
+  List<double> baselineVectorFor(Map params, String modelName) {
+    final config = _modelConfig(params, modelName);
+    final medians = _imputationMedians(config);
+    final featureOrder = featureOrderFor(params, modelName);
+    final raw = <String, double>{
+      for (final feature in featureOrder) feature: (medians[feature] as num?)?.toDouble() ?? 0,
+    };
+    return _normalize(raw, config);
+  }
+
   List<double> buildDiabetesFeatureVector(Checkup c, Map params) {
     final config = _modelConfig(params, 'diabetes');
     final medians = _imputationMedians(config);
 
     final raw = <String, double>{
       'Pregnancies': _fallback(c.numberOfChildren, medians['Pregnancies'], config, 'Pregnancies'),
-      'Glucose': _sanitizeZeroAsMissing(c.glucose, config, 'Glucose'),
+      'Glucose': _sanitizeZeroAsMissing(c.glucose ?? _imputer.inferGlucose(c), config, 'Glucose'),
       'BloodPressure': _sanitizeZeroAsMissing(c.diastolicBP, config, 'BloodPressure'),
       'SkinThickness': _fallback(null, medians['SkinThickness'], config, 'SkinThickness'),
       'Insulin': _fallback(null, medians['Insulin'], config, 'Insulin'),
@@ -48,8 +63,16 @@ class Preprocessor {
       'Age': _imputer.valueOrMedian(feature: 'Age', value: c.age, config: config),
       'Sex': _encodeSex(c.sex),
       'BMI': _imputer.valueOrMedian(feature: 'BMI', value: c.bmi, config: config),
-      'SystolicBP': _imputer.valueOrMedian(feature: 'SystolicBP', value: c.systolicBP, config: config),
-      'DiastolicBP': _imputer.valueOrMedian(feature: 'DiastolicBP', value: c.diastolicBP, config: config),
+      'SystolicBP': _imputer.valueOrMedian(
+        feature: 'SystolicBP',
+        value: c.systolicBP ?? _imputer.inferSystolicBP(c),
+        config: config,
+      ),
+      'DiastolicBP': _imputer.valueOrMedian(
+        feature: 'DiastolicBP',
+        value: c.diastolicBP ?? _imputer.inferDiastolicBP(c),
+        config: config,
+      ),
       'SmokingFreq': _imputer.valueOrMedian(feature: 'SmokingFreq', value: c.smokingFreq, config: config),
       'AlcoholFreq': _imputer.valueOrMedian(feature: 'AlcoholFreq', value: c.alcoholFreq, config: config),
       'SaltIntake': _imputer.valueOrMedian(feature: 'SaltIntake', value: c.saltIntake, config: config),
@@ -68,7 +91,11 @@ class Preprocessor {
     final raw = <String, double>{
       'Age': _imputer.valueOrMedian(feature: 'Age', value: c.age, config: config),
       'Sex': _encodeSex(c.sex),
-      'Hemoglobin': _imputer.valueOrMedian(feature: 'Hemoglobin', value: c.hemoglobin, config: config),
+      'Hemoglobin': _imputer.valueOrMedian(
+        feature: 'Hemoglobin',
+        value: c.hemoglobin ?? _imputer.inferHemoglobin(c),
+        config: config,
+      ),
       'PregnancyStatus': c.isPregnant == true ? 1 : 0,
       'DietScore': _imputer.valueOrMedian(feature: 'DietScore', value: c.dietScore, config: config),
       'BMI': _imputer.valueOrMedian(feature: 'BMI', value: c.bmi, config: config),

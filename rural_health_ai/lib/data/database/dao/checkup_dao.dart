@@ -10,6 +10,7 @@ class CheckupDao {
   Future<void> insert(Checkup checkup) async {
     final db = await AppDatabase.instance.database;
     final payload = Map<String, dynamic>.from(CheckupEntity(checkup).toMap())
+      ..['inferred_fields'] = jsonEncode(checkup.inferredFields)
       ..['risk_results'] = jsonEncode(checkup.riskResults)
       ..remove('riskResults')
       ..updateAll((_, value) => value is bool ? (value ? 1 : 0) : value);
@@ -25,6 +26,7 @@ class CheckupDao {
   Checkup _mapToCheckup(Map<String, dynamic> row) {
     final normalized = Map<String, dynamic>.from(row)
       ..['timestamp'] = row['timestamp']
+      ..['inferredFields'] = jsonDecode((row['inferred_fields'] as String?) ?? '{}')
       ..['riskResults'] = jsonDecode((row['risk_results'] as String?) ?? '[]')
       ..['fatigue'] = row['fatigue'] == 1
       ..['dizziness'] = row['dizziness'] == 1
@@ -36,6 +38,7 @@ class CheckupDao {
       ..['swollenFeet'] = row['swollenFeet'] == 1
       ..['isPregnant'] = row['isPregnant'] == 1;
     normalized.remove('risk_results');
+    normalized.remove('inferred_fields');
     return Checkup.fromJson(normalized);
   }
 }
