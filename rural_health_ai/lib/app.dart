@@ -16,42 +16,58 @@ import 'presentation/screens/checkup/step5_symptoms_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/household/household_screen.dart';
 import 'presentation/screens/faq/faq_screen.dart';
+import 'presentation/screens/ocr/ocr_screen.dart';
+import 'presentation/screens/campaign/campaign_screen.dart';
+import 'presentation/screens/dev/integration_test_screen.dart';
 import 'presentation/screens/language/language_selection_screen.dart';
+import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/results/explanation_screen.dart';
 import 'presentation/screens/results/report_screen.dart';
 import 'presentation/screens/results/results_screen.dart';
 import 'presentation/screens/simulation/simulation_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 
+CustomTransitionPage<void> _fadePage(Widget child, GoRouterState state) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(opacity: animation, child: child),
+  );
+}
+
 final GoRouter _router = GoRouter(
   initialLocation: '/',
   routes: [
-    GoRoute(path: '/', builder: (_, __) => const SplashScreen()),
-    GoRoute(path: '/language', builder: (_, __) => const LanguageSelectionScreen()),
-    GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
-    GoRoute(path: '/faq', builder: (_, __) => const FaqScreen()),
+    GoRoute(path: '/', pageBuilder: (_, state) => _fadePage(const SplashScreen(), state)),
+    GoRoute(path: '/onboarding', pageBuilder: (_, state) => _fadePage(const OnboardingScreen(), state)),
+    GoRoute(path: '/language', pageBuilder: (_, state) => _fadePage(const LanguageSelectionScreen(), state)),
+    GoRoute(path: '/home', pageBuilder: (_, state) => _fadePage(const HomeScreen(), state)),
+    GoRoute(path: '/faq', pageBuilder: (_, state) => _fadePage(const FaqScreen(), state)),
+    GoRoute(path: '/ocr', pageBuilder: (_, state) => _fadePage(const OcrScreen(), state)),
+    GoRoute(path: '/campaign', pageBuilder: (_, state) => _fadePage(const CampaignScreen(), state)),
+    GoRoute(path: '/dev/integration', pageBuilder: (_, state) => _fadePage(const IntegrationTestScreen(), state)),
     ShellRoute(
       builder: (_, __, child) => CheckupProviderScope(child: child),
       routes: [
         GoRoute(path: '/checkup', redirect: (_, __) => '/checkup/intro'),
-        GoRoute(path: '/checkup/intro', builder: (_, __) => const CheckupIntroScreen()),
-        GoRoute(path: '/checkup/step/1', builder: (_, __) => const Step1BasicInfoScreen()),
-        GoRoute(path: '/checkup/step/2', builder: (_, __) => const Step2BodyMeasuresScreen()),
-        GoRoute(path: '/checkup/step/3', builder: (_, __) => const Step3VitalsScreen()),
-        GoRoute(path: '/checkup/step/4', builder: (_, __) => const Step4LifestyleScreen()),
-        GoRoute(path: '/checkup/step/5', builder: (_, __) => const Step5SymptomsScreen()),
-        GoRoute(path: '/checkup/results', builder: (_, __) => const ResultsScreen()),
+        GoRoute(path: '/checkup/intro', pageBuilder: (_, state) => _fadePage(const CheckupIntroScreen(), state)),
+        GoRoute(path: '/checkup/step/1', pageBuilder: (_, state) => _fadePage(const Step1BasicInfoScreen(), state)),
+        GoRoute(path: '/checkup/step/2', pageBuilder: (_, state) => _fadePage(const Step2BodyMeasuresScreen(), state)),
+        GoRoute(path: '/checkup/step/3', pageBuilder: (_, state) => _fadePage(const Step3VitalsScreen(), state)),
+        GoRoute(path: '/checkup/step/4', pageBuilder: (_, state) => _fadePage(const Step4LifestyleScreen(), state)),
+        GoRoute(path: '/checkup/step/5', pageBuilder: (_, state) => _fadePage(const Step5SymptomsScreen(), state)),
+        GoRoute(path: '/checkup/results', pageBuilder: (_, state) => _fadePage(const ResultsScreen(), state)),
         GoRoute(
           path: '/checkup/results/explain/:disease',
-          builder: (_, state) => ExplanationScreen(disease: state.pathParameters['disease'] ?? ''),
+          pageBuilder: (_, state) => _fadePage(ExplanationScreen(disease: state.pathParameters['disease'] ?? ''), state),
         ),
-        GoRoute(path: '/checkup/simulation', builder: (_, __) => const SimulationScreen()),
+        GoRoute(path: '/checkup/simulation', pageBuilder: (_, state) => _fadePage(const SimulationScreen(), state)),
       ],
     ),
-    GoRoute(path: '/household', builder: (_, __) => const HouseholdScreen()),
+    GoRoute(path: '/household', pageBuilder: (_, state) => _fadePage(const HouseholdScreen(), state)),
     GoRoute(
       path: '/report/:checkupId',
-      builder: (_, state) => ReportScreen(checkupId: state.pathParameters['checkupId'] ?? 'latest'),
+      pageBuilder: (_, state) => _fadePage(ReportScreen(checkupId: state.pathParameters['checkupId'] ?? 'latest'), state),
     ),
   ],
 );

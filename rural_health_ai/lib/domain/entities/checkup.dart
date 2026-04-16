@@ -31,6 +31,10 @@ class Checkup {
     this.isPregnant,
     this.numberOfChildren,
     this.language,
+    this.memberId,
+    this.memberName,
+    this.campaignId,
+    this.simulationPlan,
     this.inferredFields = const {},
     this.riskResults = const [],
   });
@@ -62,6 +66,10 @@ class Checkup {
   final bool? isPregnant;
   final int? numberOfChildren;
   final String? language;
+  final String? memberId;
+  final String? memberName;
+  final String? campaignId;
+  final String? simulationPlan;
   final Map<String, bool> inferredFields;
   final List<Map<String, dynamic>> riskResults;
 
@@ -101,6 +109,10 @@ class Checkup {
     Object? isPregnant = _unset,
     Object? numberOfChildren = _unset,
     Object? language = _unset,
+    Object? memberId = _unset,
+    Object? memberName = _unset,
+    Object? campaignId = _unset,
+    Object? simulationPlan = _unset,
     Object? inferredFields = _unset,
     Object? riskResults = _unset,
   }) {
@@ -132,6 +144,10 @@ class Checkup {
       isPregnant: identical(isPregnant, _unset) ? this.isPregnant : isPregnant as bool?,
       numberOfChildren: identical(numberOfChildren, _unset) ? this.numberOfChildren : numberOfChildren as int?,
       language: identical(language, _unset) ? this.language : language as String?,
+      memberId: identical(memberId, _unset) ? this.memberId : memberId as String?,
+      memberName: identical(memberName, _unset) ? this.memberName : memberName as String?,
+      campaignId: identical(campaignId, _unset) ? this.campaignId : campaignId as String?,
+      simulationPlan: identical(simulationPlan, _unset) ? this.simulationPlan : simulationPlan as String?,
       inferredFields: identical(inferredFields, _unset) ? this.inferredFields : inferredFields as Map<String, bool>,
       riskResults: identical(riskResults, _unset) ? this.riskResults : riskResults as List<Map<String, dynamic>>,
     );
@@ -165,6 +181,10 @@ class Checkup {
         'isPregnant': isPregnant,
         'numberOfChildren': numberOfChildren,
         'language': language,
+        'memberId': memberId,
+        'memberName': memberName,
+        'campaignId': campaignId,
+        'simulationPlan': simulationPlan,
         'inferredFields': inferredFields,
         'riskResults': riskResults,
       };
@@ -207,6 +227,10 @@ class Checkup {
         isPregnant: json['isPregnant'] as bool?,
         numberOfChildren: json['numberOfChildren'] as int?,
         language: json['language'] as String?,
+        memberId: json['memberId'] as String?,
+        memberName: json['memberName'] as String?,
+        campaignId: json['campaignId'] as String?,
+        simulationPlan: json['simulationPlan'] as String?,
         inferredFields: (json['inferredFields'] as Map?)?.map(
               (key, value) => MapEntry(key.toString(), value == true),
             ) ??

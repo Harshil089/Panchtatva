@@ -13,6 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  camera: ^0.11.0+2
   sqflite: ^2.4.2
   sqflite_sqlcipher: ^3.4.0
   flutter_riverpod: ^3.0.3
@@ -34,6 +35,9 @@ dependencies:
   json_annotation: ^4.9.0
   dio: ^5.8.0+1
   logger: ^2.6.0
+  share_plus: ^10.1.4
+  archive: ^3.6.1
+  flutter_svg: ^2.0.10+1
 
 dev_dependencies:
   flutter_test:
@@ -54,4 +58,6 @@ flutter:
     - assets/model_manifest.json
     - assets/shap_diabetes.json
     - assets/knowledge_base/
+    - assets/education_tips.json
+    - assets/logo/rural_health_logo.svg
     - lib/l10n/

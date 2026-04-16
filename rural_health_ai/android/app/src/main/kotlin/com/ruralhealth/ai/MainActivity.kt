@@ -1,6 +1,9 @@
 package com.ruralhealth.ai
 
 import android.app.ActivityManager
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -103,7 +106,7 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, connectivityChannelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "getStatus" -> result.success("unknown")
+                    "getStatus" -> result.success(connectivityStatus())
                     else -> result.notImplemented()
                 }
             }
@@ -131,6 +134,18 @@ class MainActivity : FlutterActivity() {
     private fun hashedDeviceId(): String {
         val androidId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
         return sha256(androidId ?: Build.MODEL ?: "unknown-device")
+    }
+
+    private fun connectivityStatus(): String {
+        val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = manager.activeNetwork ?: return "offline"
+        val capabilities = manager.getNetworkCapabilities(network) ?: return "offline"
+        return when {
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
+            else -> "unknown"
+        }
     }
 
     private fun sha256(raw: String): String {

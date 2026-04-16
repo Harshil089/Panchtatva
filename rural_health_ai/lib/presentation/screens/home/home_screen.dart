@@ -16,6 +16,28 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _versionTapCount = 0;
+
+  Future<void> _showAbout() async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('About'),
+        content: GestureDetector(
+          onTap: () {
+            _versionTapCount += 1;
+            if (_versionTapCount >= 5) {
+              Navigator.of(context).pop();
+              this.context.go('/dev/integration');
+            }
+          },
+          child: const Text('Panchtatva Rural Health AI\nVersion 1.0.0'),
+        ),
+      ),
+    );
+    _versionTapCount = 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final selectedLanguage = ref.watch(languageProvider);
@@ -25,11 +47,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       appBar: AppBar(
         title: Text(l10n.appTitle),
         actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 20),
-            child: Center(child: OfflineBadge()),
-          ),
+          Padding(padding: EdgeInsets.only(right: 12), child: Center(child: OfflineBadge())),
         ],
+        leading: IconButton(
+          onPressed: () => context.go('/household'),
+          icon: const Icon(Icons.groups_rounded),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0),
+          child: const SizedBox.shrink(),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.brandPrimary,
@@ -73,6 +100,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               icon: Icons.lightbulb_rounded,
               color: AppColors.riskHighBg,
               onTap: () => context.go('/faq'),
+            ),
+            const SizedBox(height: 18),
+            _HomeActionCard(
+              title: 'Campaign mode',
+              subtitle: 'Rapid village screening workflow',
+              icon: Icons.how_to_reg_rounded,
+              color: AppColors.neutral100,
+              onTap: () => context.go('/campaign'),
+            ),
+            const SizedBox(height: 24),
+            Center(
+              child: TextButton.icon(
+                onPressed: _showAbout,
+                icon: const Icon(Icons.info_outline),
+                label: const Text('About'),
+              ),
             ),
           ],
         ),

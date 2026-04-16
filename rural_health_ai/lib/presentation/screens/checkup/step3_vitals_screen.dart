@@ -123,7 +123,7 @@ class _Step3VitalsScreenState extends ConsumerState<Step3VitalsScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextButton.icon(
-                    onPressed: () => _showInfo(l10n.scanFromDevice, l10n.ocrStub),
+                    onPressed: () => context.push('/ocr'),
                     icon: const Icon(Icons.camera_alt_outlined),
                     label: Text(l10n.scanFromDevice),
                   ),

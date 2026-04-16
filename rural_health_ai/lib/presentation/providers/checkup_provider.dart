@@ -72,6 +72,10 @@ class CheckupNotifier extends StateNotifier<CheckupState> {
       'isPregnant' => checkup.copyWith(isPregnant: value as bool?),
       'numberOfChildren' => checkup.copyWith(numberOfChildren: value as int?),
       'language' => checkup.copyWith(language: value as String?),
+      'memberId' => checkup.copyWith(memberId: value as String?),
+      'memberName' => checkup.copyWith(memberName: value as String?),
+      'campaignId' => checkup.copyWith(campaignId: value as String?),
+      'simulationPlan' => checkup.copyWith(simulationPlan: value as String?),
       _ => checkup,
     };
 

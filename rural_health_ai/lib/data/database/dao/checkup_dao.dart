@@ -10,8 +10,11 @@ class CheckupDao {
   Future<void> insert(Checkup checkup) async {
     final db = await AppDatabase.instance.database;
     final payload = Map<String, dynamic>.from(CheckupEntity(checkup).toMap())
+      ..['simulation_plan'] = checkup.simulationPlan
       ..['inferred_fields'] = jsonEncode(checkup.inferredFields)
       ..['risk_results'] = jsonEncode(checkup.riskResults)
+      ..remove('simulationPlan')
+      ..remove('inferredFields')
       ..remove('riskResults')
       ..updateAll((_, value) => value is bool ? (value ? 1 : 0) : value);
     await db.insert('checkups', payload, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -20,6 +23,12 @@ class CheckupDao {
   Future<List<Checkup>> getAll() async {
     final db = await AppDatabase.instance.database;
     final rows = await db.query('checkups', orderBy: 'timestamp DESC');
+    return rows.map(_mapToCheckup).toList();
+  }
+
+  Future<List<Checkup>> getByMember(String memberId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query('checkups', where: 'memberId = ?', whereArgs: [memberId], orderBy: 'timestamp DESC');
     return rows.map(_mapToCheckup).toList();
   }
 
@@ -37,6 +46,10 @@ class CheckupDao {
       ..['paleSkin'] = row['paleSkin'] == 1
       ..['swollenFeet'] = row['swollenFeet'] == 1
       ..['isPregnant'] = row['isPregnant'] == 1;
+    normalized['simulationPlan'] = row['simulation_plan'];
+    normalized['memberId'] = row['memberId'];
+    normalized['memberName'] = row['memberName'];
+    normalized['campaignId'] = row['campaignId'];
     normalized.remove('risk_results');
     normalized.remove('inferred_fields');
     return Checkup.fromJson(normalized);

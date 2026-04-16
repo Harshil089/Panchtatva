@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,8 +9,10 @@ import '../../../domain/entities/checkup.dart';
 import '../../../domain/entities/recommendation.dart';
 import '../../../domain/entities/risk_result.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../ml/safety_engine.dart';
 import '../../../ml/imputer.dart';
 import '../../../ml/recommendation_engine.dart';
+import '../../../services/education_service.dart';
 import '../../../services/llm_service.dart';
 import '../../../services/voice_service.dart';
 import '../../providers/checkup_provider.dart';
@@ -27,6 +31,9 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   bool _spoken = false;
   final RecommendationEngine _recommendationEngine = const RecommendationEngine();
   final Imputer _imputer = const Imputer();
+  final SafetyEngine _safetyEngine = const SafetyEngine();
+  HealthTip? _tip;
+  Timer? _tipTimer;
 
   @override
   void initState() {
@@ -36,6 +43,15 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       ref.read(checkupProvider.notifier).setCheckup(checkup);
       final results = await ref.read(mlProvider.notifier).evaluate(checkup);
       ref.read(checkupProvider.notifier).setRiskResults(results);
+      _tip = await EducationService.instance.getRelevantTip(results, ref.read(languageProvider).code);
+      _tipTimer?.cancel();
+      if (_tip != null) {
+        _tipTimer = Timer(const Duration(seconds: 8), () {
+          if (mounted) {
+            setState(() => _tip = null);
+          }
+        });
+      }
       if (mounted) {
         await _speakResults(results);
       }
@@ -49,6 +65,13 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     _spoken = true;
     final l10n = context.l10n;
     final lang = ref.read(languageProvider);
+    final safety = _safetyEngine.assess(ref.read(checkupProvider).checkupData, items);
+    if (safety.criticalAlerts.isNotEmpty) {
+      await ref.read(voiceServiceProvider).speak(
+            'Emergency. ${safety.criticalAlerts.first}. Call 108 or go to the nearest hospital now.',
+            lang: lang.ttsCode,
+          );
+    }
     await ref.read(voiceServiceProvider).speak(l10n.resultsReady, lang: lang.ttsCode);
     for (final result in items) {
       final level = switch (result.level.name) {
@@ -58,6 +81,12 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       };
       await ref.read(voiceServiceProvider).speak(l10n.riskSummary(result.disease, level), lang: lang.ttsCode);
     }
+  }
+
+  @override
+  void dispose() {
+    _tipTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _saveReport() async {
@@ -90,6 +119,14 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final results = ref.watch(mlProvider);
+    final checkup = ref.watch(checkupProvider).checkupData;
+    final data = results.valueOrNull ?? const <RiskResult>[];
+    final safety = _safetyEngine.assess(checkup, data);
+    final confidenceLabel = switch (safety.overallConfidence) {
+      ConfidenceLevel.high => l10n.confidenceHigh,
+      ConfidenceLevel.medium => l10n.confidenceMedium,
+      ConfidenceLevel.estimate => l10n.confidenceLow,
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -113,15 +150,82 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: results.when(
-          data: (items) => ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 16),
-            itemBuilder: (_, index) => RiskCard(
-              diseaseName: items[index].disease,
-              result: items[index],
-              onExplain: () => context.go('/checkup/results/explain/${items[index].disease}'),
-              onWhatCanIDo: () => _showRecommendations(items[index].disease),
-            ),
+          data: (items) => ListView(
+            children: [
+              if (safety.criticalAlerts.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: Colors.red.shade700, borderRadius: BorderRadius.circular(18)),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.sos_rounded, color: Colors.white),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Emergency: ${safety.criticalAlerts.first}. Call 108 or go to nearest hospital NOW.',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Chip(label: Text(confidenceLabel)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...List.generate(items.length, (index) {
+                final item = items[index];
+                return Padding(
+                  padding: EdgeInsets.only(bottom: index == items.length - 1 ? 0 : 16),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: Duration(milliseconds: 350 + (index * 150)),
+                    builder: (context, value, child) => Opacity(
+                      opacity: value,
+                      child: Transform.translate(offset: Offset(0, (1 - value) * 24), child: child),
+                    ),
+                    child: RiskCard(
+                      diseaseName: item.disease,
+                      result: item,
+                      onExplain: () => context.go('/checkup/results/explain/${item.disease}'),
+                      onWhatCanIDo: () => _showRecommendations(item.disease),
+                    ),
+                  ),
+                );
+              }),
+              if (safety.warnings.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: Colors.amber.shade100, borderRadius: BorderRadius.circular(18)),
+                  child: Text(safety.warnings.join('\n')),
+                ),
+              if (_tip != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Dismissible(
+                    key: ValueKey(_tip!.id),
+                    direction: DismissDirection.down,
+                    onDismissed: (_) => setState(() => _tip = null),
+                    child: Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.school_outlined),
+                        title: const Text('Did you know?'),
+                        subtitle: Text(_tip!.text),
+                        trailing: TextButton(
+                          onPressed: () => context.go('/faq'),
+                          child: const Text('Learn more'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           error: (error, _) => Center(child: Text(l10n.inferenceError(error))),
           loading: () => const Center(child: CircularProgressIndicator()),

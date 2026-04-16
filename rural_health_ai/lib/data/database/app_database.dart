@@ -30,7 +30,7 @@ class AppDatabase {
     return openDatabase(
       path,
       password: key,
-      version: 2,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE households (
@@ -41,10 +41,33 @@ class AppDatabase {
         ''');
 
         await db.execute('''
+          CREATE TABLE household_members (
+            id TEXT PRIMARY KEY,
+            householdId TEXT NOT NULL,
+            name TEXT NOT NULL,
+            age INTEGER,
+            sex TEXT
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE campaigns (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            village TEXT NOT NULL,
+            date TEXT NOT NULL,
+            expectedParticipants INTEGER NOT NULL DEFAULT 0
+          )
+        ''');
+
+        await db.execute('''
           CREATE TABLE checkups (
             id TEXT PRIMARY KEY,
             timestamp TEXT NOT NULL,
             householdId TEXT NOT NULL,
+            memberId TEXT,
+            memberName TEXT,
+            campaignId TEXT,
             age INTEGER,
             sex TEXT,
             weight REAL,
@@ -69,6 +92,7 @@ class AppDatabase {
             isPregnant INTEGER,
             numberOfChildren INTEGER,
             language TEXT,
+            simulation_plan TEXT,
             inferred_fields TEXT,
             risk_results TEXT
           )
@@ -77,6 +101,32 @@ class AppDatabase {
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.execute('ALTER TABLE checkups ADD COLUMN inferred_fields TEXT');
+        }
+        if (oldVersion < 3) {
+          await db.execute('ALTER TABLE checkups ADD COLUMN memberId TEXT');
+          await db.execute('ALTER TABLE checkups ADD COLUMN memberName TEXT');
+          await db.execute('ALTER TABLE checkups ADD COLUMN campaignId TEXT');
+          await db.execute('ALTER TABLE checkups ADD COLUMN simulation_plan TEXT');
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS household_members (
+              id TEXT PRIMARY KEY,
+              householdId TEXT NOT NULL,
+              name TEXT NOT NULL,
+              age INTEGER,
+              sex TEXT
+            )
+          ''');
+        }
+        if (oldVersion < 4) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS campaigns (
+              id TEXT PRIMARY KEY,
+              name TEXT NOT NULL,
+              village TEXT NOT NULL,
+              date TEXT NOT NULL,
+              expectedParticipants INTEGER NOT NULL DEFAULT 0
+            )
+          ''');
         }
       },
     );

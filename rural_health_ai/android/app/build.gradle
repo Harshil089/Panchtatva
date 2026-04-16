@@ -3,6 +3,11 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def keystorePath = System.getenv('KEYSTORE_PATH')
+def releaseKeyAlias = System.getenv('KEY_ALIAS')
+def releaseKeyPassword = System.getenv('KEY_PASSWORD')
+def releaseStorePassword = System.getenv('STORE_PASSWORD')
+
 android {
     namespace 'com.ruralhealth.ai'
     compileSdk 34
@@ -23,10 +28,22 @@ android {
         }
     }
 
+    signingConfigs {
+        release {
+            if (keystorePath != null && releaseKeyAlias != null && releaseKeyPassword != null && releaseStorePassword != null) {
+                storeFile file(keystorePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            minifyEnabled false
-            shrinkResources false
+            signingConfig keystorePath != null ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -38,6 +55,12 @@ android {
 
     kotlinOptions {
         jvmTarget = '17'
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
     }
 
     externalNativeBuild {
